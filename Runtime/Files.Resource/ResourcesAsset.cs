@@ -33,7 +33,10 @@ namespace Depra.Assets.Files.Resource
 			}
 
 			var loadedAsset = Resources.Load<TAsset>(Metadata.Uri.Relative);
-			Guard.AgainstNull(loadedAsset, () => new ResourceNotLoaded(Metadata.Uri.Relative));
+			if (loadedAsset == null)
+			{
+				throw new ResourceNotLoaded(Metadata.Uri.Relative);
+			}
 
 			_loadedAsset = loadedAsset;
 			Metadata.Size = UnityFileSize.FromProfiler(_loadedAsset);
@@ -65,7 +68,10 @@ namespace Depra.Assets.Files.Resource
 				.LoadAsync<TAsset>(Metadata.Uri.Relative)
 				.ToTask(OnProgress, cancellationToken);
 
-			Guard.AgainstNull(loadedAsset, () => new ResourceNotLoaded(Metadata.Uri.Relative));
+			if (loadedAsset == null)
+			{
+				throw new ResourceNotLoaded(Metadata.Uri.Relative);
+			}
 
 			_loadedAsset = (TAsset) loadedAsset;
 			onProgress?.Invoke(DownloadProgress.Full);
